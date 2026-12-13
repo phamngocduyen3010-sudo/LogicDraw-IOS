@@ -1,0 +1,33 @@
+workflows:
+  ios-appstore-release:
+    name: LogicDraw iOS App Store Release
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: vn.logicdraw.app.5MCCN3S386
+      vars:
+        XCODE_PROJECT: "LogicDraw.xcodeproj"
+        XCODE_SCHEME: "LogicDraw"
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen & Generate Project
+        script: |
+          brew install xcodegen || true
+          xcodegen generate
+      - name: Set up code signing settings on Xcode project
+        script: |
+          xcode-project use-profiles
+      - name: Build & Export IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

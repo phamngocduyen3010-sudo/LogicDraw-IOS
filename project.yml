@@ -1,0 +1,43 @@
+name: LogicDraw
+options:
+  bundleIdPrefix: vn.logicdraw
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  generateEmptyDirectories: true
+
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
+    from: "12.0.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    DEVELOPMENT_TEAM: "5MCCN3S386"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: "NO"
+
+targets:
+  LogicDraw:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+    resources:
+      - path: Resources
+    dependencies:
+      - package: GoogleMobileAds
+        product: GoogleMobileAds
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "vn.logicdraw.app.5MCCN3S386"
+        INFOPLIST_FILE: "Resources/Info.plist"
+        ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon"
+        CODE_SIGN_STYLE: "Manual"
+        PROVISIONING_PROFILE_SPECIFIER: "logicdraw_appstore"
+        CODE_SIGN_IDENTITY: "Apple Distribution"
