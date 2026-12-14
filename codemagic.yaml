@@ -16,24 +16,16 @@ workflows:
     scripts:
       - name: Generate App Icon Sizes from AppIcon-1024.png
         script: |
-          python3 - << 'EOF'
-          import os
-          from PIL import Image
+          set -e
+          ICON_DIR="Resources/Assets.xcassets/AppIcon.appiconset"
+          SRC="$ICON_DIR/AppIcon-1024.png"
 
-          icon_dir = "Resources/Assets.xcassets/AppIcon.appiconset"
-          src_path = os.path.join(icon_dir, "AppIcon-1024.png")
-          img = Image.open(src_path).convert("RGB")
-          targets = {
-              "Icon-App-60x60@2x.png": (120, 120),
-              "Icon-App-60x60@3x.png": (180, 180),
-              "Icon-App-76x76@2x.png": (152, 152),
-              "Icon-App-83.5x83.5@2x.png": (167, 167),
-          }
-          for filename, size in targets.items():
-              resized = img.resize(size, Image.Resampling.LANCZOS)
-              resized.save(os.path.join(icon_dir, filename), format="PNG")
-          print("Generated all required icon sizes.")
-          EOF
+          sips -s format png -z 120 120 "$SRC" --out "$ICON_DIR/Icon-App-60x60@2x.png"
+          sips -s format png -z 180 180 "$SRC" --out "$ICON_DIR/Icon-App-60x60@3x.png"
+          sips -s format png -z 152 152 "$SRC" --out "$ICON_DIR/Icon-App-76x76@2x.png"
+          sips -s format png -z 167 167 "$SRC" --out "$ICON_DIR/Icon-App-83.5x83.5@2x.png"
+
+          ls -lh "$ICON_DIR"
       - name: Install XcodeGen & Generate Project
         script: |
           brew install xcodegen || true
