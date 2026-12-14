@@ -9,9 +9,10 @@ import GoogleMobileAds
 final class LogicAdManager: NSObject, ObservableObject {
     static let shared = LogicAdManager()
 
-    // TODO: Replace Google test IDs with your production AdMob IDs before final release
-    static let bannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
-    static let rewardedAdUnitID = "ca-app-pub-3940256099942544/1712485313"
+    // Production AdMob Ad Unit IDs for Logic Draw
+    static let bannerAdUnitID = "ca-app-pub-6673398956846772/3710918673"
+    static let rewardedAdUnitID = "ca-app-pub-6673398956846772/5713944682"
+    static let interstitialAdUnitID = "ca-app-pub-6673398956846772/5344223681"
 
     @Published var isSDKInitialized = false
     @Published var isRewardedReady = false
