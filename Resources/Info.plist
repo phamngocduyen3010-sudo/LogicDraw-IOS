@@ -29,11 +29,6 @@
         <key>UIApplicationSupportsMultipleScenes</key>
         <false/>
     </dict>
-    <key>UILaunchScreen</key>
-    <dict>
-        <key>UIColorName</key>
-        <string></string>
-    </dict>
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>
@@ -46,7 +41,7 @@
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
     <key>GADApplicationIdentifier</key>
-    <string>ca-app-pub-6673398956846772~...</string>
+    <string>ca-app-pub-6673398956846772~FULL_APP_ID_HERE</string>
     <key>NSUserTrackingUsageDescription</key>
     <string>This identifier will be used to deliver personalized ads to you.</string>
     <key>SKAdNetworkItems</key>
