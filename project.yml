@@ -29,7 +29,7 @@ targets:
     sources:
       - path: Sources
     resources:
-      - path: Resources
+      - path: Resources/Assets.xcassets
     dependencies:
       - package: GoogleMobileAds
         product: GoogleMobileAds
