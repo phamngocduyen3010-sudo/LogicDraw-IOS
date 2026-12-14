@@ -14,6 +14,26 @@ workflows:
         XCODE_SCHEME: "LogicDraw"
       xcode: latest
     scripts:
+      - name: Generate App Icon Sizes from AppIcon-1024.png
+        script: |
+          python3 - << 'EOF'
+          import os
+          from PIL import Image
+
+          icon_dir = "Resources/Assets.xcassets/AppIcon.appiconset"
+          src_path = os.path.join(icon_dir, "AppIcon-1024.png")
+          img = Image.open(src_path).convert("RGB")
+          targets = {
+              "Icon-App-60x60@2x.png": (120, 120),
+              "Icon-App-60x60@3x.png": (180, 180),
+              "Icon-App-76x76@2x.png": (152, 152),
+              "Icon-App-83.5x83.5@2x.png": (167, 167),
+          }
+          for filename, size in targets.items():
+              resized = img.resize(size, Image.Resampling.LANCZOS)
+              resized.save(os.path.join(icon_dir, filename), format="PNG")
+          print("Generated all required icon sizes.")
+          EOF
       - name: Install XcodeGen & Generate Project
         script: |
           brew install xcodegen || true
