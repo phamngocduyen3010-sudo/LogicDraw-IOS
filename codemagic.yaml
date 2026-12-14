@@ -24,8 +24,6 @@ workflows:
           sips -s format png --resampleHeightWidth 180 180 "$SRC" --out "$ICON_DIR/Icon-App-60x60@3x.png"
           sips -s format png --resampleHeightWidth 152 152 "$SRC" --out "$ICON_DIR/Icon-App-76x76@2x.png"
           sips -s format png --resampleHeightWidth 167 167 "$SRC" --out "$ICON_DIR/Icon-App-83.5x83.5@2x.png"
-
-          sips -g pixelWidth -g pixelHeight "$ICON_DIR"/*.png
       - name: Install XcodeGen & Generate Project
         script: |
           brew install xcodegen || true
@@ -38,19 +36,45 @@ workflows:
           xcode-project build-ipa \
             --project "$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME"
-      - name: Verify IPA Icon & Info.plist
+      - name: Ensure CFBundleIconName & Required Icon PNGs in IPA
         script: |
           set -e
-          rm -rf /tmp/ipa_check
-          mkdir -p /tmp/ipa_check
-          unzip -q build/ios/ipa/*.ipa -d /tmp/ipa_check
-          APP_PATH=$(find /tmp/ipa_check/Payload -maxdepth 1 -name "*.app" | head -n 1)
-          echo "=== All PNGs in $APP_PATH ==="
-          find "$APP_PATH" -maxdepth 2 -name "*.png" -exec sips -g pixelWidth -g pixelHeight {} + || true
-          echo "=== Info.plist Icon Keys ==="
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$APP_PATH/Info.plist" || true
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons" "$APP_PATH/Info.plist" || true
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons~ipad" "$APP_PATH/Info.plist" || true
+          IPA_PATH=$(ls -1 build/ios/ipa/*.ipa | head -n 1)
+          ICON_SRC="Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
+
+          rm -rf /tmp/ipa_fix
+          mkdir -p /tmp/ipa_fix
+          unzip -q "$IPA_PATH" -d /tmp/ipa_fix
+
+          APP_PATH=$(find /tmp/ipa_fix/Payload -maxdepth 1 -name "*.app" | head -n 1)
+          PLIST_PATH="$APP_PATH/Info.plist"
+
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string AppIcon" "$PLIST_PATH" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIconName AppIcon" "$PLIST_PATH"
+
+          if [ ! -f "$APP_PATH/AppIcon60x60@2x.png" ]; then
+            sips -s format png --resampleHeightWidth 120 120 "$ICON_SRC" --out "$APP_PATH/AppIcon60x60@2x.png"
+          fi
+          if [ ! -f "$APP_PATH/AppIcon76x76@2x.png" ]; then
+            sips -s format png --resampleHeightWidth 152 152 "$ICON_SRC" --out "$APP_PATH/AppIcon76x76@2x.png"
+          fi
+
+          CERT_SHA=$(security find-identity -v -p codesigning | grep "Apple Distribution" | head -n 1 | awk '{print $2}')
+          echo "Using signing identity: $CERT_SHA"
+
+          if [ -n "$CERT_SHA" ]; then
+            codesign --force --sign "$CERT_SHA" --preserve-metadata=entitlements,requirements,flags "$APP_PATH"
+          fi
+
+          rm -f "$IPA_PATH"
+          (cd /tmp/ipa_fix && zip -qr "$(pwd)/repacked.ipa" Payload)
+          mkdir -p build/ios/ipa
+          mv /tmp/ipa_fix/repacked.ipa "$IPA_PATH"
+
+          echo "=== Verified Info.plist CFBundleIconName ==="
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$PLIST_PATH"
+          echo "=== Verified PNGs in $APP_PATH ==="
+          sips -g pixelWidth -g pixelHeight "$APP_PATH"/AppIcon*.png
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
