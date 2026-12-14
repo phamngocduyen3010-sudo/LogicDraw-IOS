@@ -28,7 +28,6 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: Sources
-    resources:
       - path: Resources/Assets.xcassets
     dependencies:
       - package: GoogleMobileAds
@@ -38,7 +37,6 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: "vn.logicdraw.app.5MCCN3S386"
         INFOPLIST_FILE: "Resources/Info.plist"
         ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon"
-        INFOPLIST_KEY_CFBundleIconName: "AppIcon"
         CODE_SIGN_STYLE: "Manual"
         PROVISIONING_PROFILE_SPECIFIER: "logicdraw_appstore"
         CODE_SIGN_IDENTITY: "Apple Distribution"
