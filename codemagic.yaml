@@ -45,11 +45,12 @@ workflows:
           mkdir -p /tmp/ipa_check
           unzip -q build/ios/ipa/*.ipa -d /tmp/ipa_check
           APP_PATH=$(find /tmp/ipa_check/Payload -maxdepth 1 -name "*.app" | head -n 1)
-          echo "=== Compiled AppIcons in $APP_PATH ==="
-          ls -lh "$APP_PATH"/AppIcon* || true
-          sips -g pixelWidth -g pixelHeight "$APP_PATH"/AppIcon*.png || true
-          echo "=== UILaunchScreen in Info.plist ==="
-          /usr/libexec/PlistBuddy -c "Print :UILaunchScreen" "$APP_PATH/Info.plist" || echo "MISSING UILaunchScreen"
+          echo "=== All PNGs in $APP_PATH ==="
+          find "$APP_PATH" -maxdepth 2 -name "*.png" -exec sips -g pixelWidth -g pixelHeight {} + || true
+          echo "=== Info.plist Icon Keys ==="
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$APP_PATH/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons" "$APP_PATH/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons~ipad" "$APP_PATH/Info.plist" || true
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
