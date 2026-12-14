@@ -25,7 +25,7 @@ workflows:
           sips -s format png -z 152 152 "$SRC" --out "$ICON_DIR/Icon-App-76x76@2x.png"
           sips -s format png -z 167 167 "$SRC" --out "$ICON_DIR/Icon-App-83.5x83.5@2x.png"
 
-          ls -lh "$ICON_DIR"
+          sips -g pixelWidth -g pixelHeight "$ICON_DIR"/*.png
       - name: Install XcodeGen & Generate Project
         script: |
           brew install xcodegen || true
