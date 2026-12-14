@@ -20,10 +20,10 @@ workflows:
           ICON_DIR="Resources/Assets.xcassets/AppIcon.appiconset"
           SRC="$ICON_DIR/AppIcon-1024.png"
 
-          sips -s format png -z 120 120 "$SRC" --out "$ICON_DIR/Icon-App-60x60@2x.png"
-          sips -s format png -z 180 180 "$SRC" --out "$ICON_DIR/Icon-App-60x60@3x.png"
-          sips -s format png -z 152 152 "$SRC" --out "$ICON_DIR/Icon-App-76x76@2x.png"
-          sips -s format png -z 167 167 "$SRC" --out "$ICON_DIR/Icon-App-83.5x83.5@2x.png"
+          sips -s format png --resampleHeightWidth 120 120 "$SRC" --out "$ICON_DIR/Icon-App-60x60@2x.png"
+          sips -s format png --resampleHeightWidth 180 180 "$SRC" --out "$ICON_DIR/Icon-App-60x60@3x.png"
+          sips -s format png --resampleHeightWidth 152 152 "$SRC" --out "$ICON_DIR/Icon-App-76x76@2x.png"
+          sips -s format png --resampleHeightWidth 167 167 "$SRC" --out "$ICON_DIR/Icon-App-83.5x83.5@2x.png"
 
           sips -g pixelWidth -g pixelHeight "$ICON_DIR"/*.png
       - name: Install XcodeGen & Generate Project
@@ -38,6 +38,18 @@ workflows:
           xcode-project build-ipa \
             --project "$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME"
+      - name: Verify IPA Icon & Info.plist
+        script: |
+          set -e
+          rm -rf /tmp/ipa_check
+          mkdir -p /tmp/ipa_check
+          unzip -q build/ios/ipa/*.ipa -d /tmp/ipa_check
+          APP_PATH=$(find /tmp/ipa_check/Payload -maxdepth 1 -name "*.app" | head -n 1)
+          echo "=== Compiled AppIcons in $APP_PATH ==="
+          ls -lh "$APP_PATH"/AppIcon* || true
+          sips -g pixelWidth -g pixelHeight "$APP_PATH"/AppIcon*.png || true
+          echo "=== UILaunchScreen in Info.plist ==="
+          /usr/libexec/PlistBuddy -c "Print :UILaunchScreen" "$APP_PATH/Info.plist" || echo "MISSING UILaunchScreen"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
