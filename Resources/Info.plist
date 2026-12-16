@@ -43,7 +43,7 @@
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
     <key>GADApplicationIdentifier</key>
-    <string>ca-app-pub-6673398956846772~FULL_APP_ID_HERE</string>
+    <string>ca-app-pub-6673398956846772~4289182373</string>
     <key>NSUserTrackingUsageDescription</key>
     <string>This identifier will be used to deliver personalized ads to you.</string>
     <key>SKAdNetworkItems</key>
