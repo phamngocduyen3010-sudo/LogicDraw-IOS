@@ -20,6 +20,16 @@ final class LogicAdManager: NSObject, ObservableObject {
     private var rewardedAd: RewardedAd?
     private var didRequestATT = false
 
+    private var hasValidAppID: Bool {
+        guard let appID = Bundle.main.object(forInfoDictionaryKey: "GADApplicationIdentifier") as? String else {
+            return false
+        }
+        return appID.hasPrefix("ca-app-pub-")
+            && appID.contains("~")
+            && !appID.contains("HERE")
+            && !appID.contains("THAY_")
+    }
+
     func start() {
         guard !didRequestATT else { return }
         didRequestATT = true
@@ -38,6 +48,8 @@ final class LogicAdManager: NSObject, ObservableObject {
     }
 
     private func initializeMobileAds() {
+        guard hasValidAppID else { return }
+
         MobileAds.shared.start { [weak self] _ in
             Task { @MainActor in
                 self?.isSDKInitialized = true
@@ -47,6 +59,8 @@ final class LogicAdManager: NSObject, ObservableObject {
     }
 
     func loadRewardedHintAd() {
+        guard isSDKInitialized else { return }
+
         let request = Request()
         RewardedAd.load(with: Self.rewardedAdUnitID, request: request) { [weak self] ad, _ in
             Task { @MainActor in
@@ -93,17 +107,30 @@ final class LogicAdManager: NSObject, ObservableObject {
 }
 
 struct LogicBannerAdView: UIViewRepresentable {
+    @ObservedObject private var adManager = LogicAdManager.shared
+
+    final class Coordinator {
+        var didLoad = false
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
     func makeUIView(context: Context) -> BannerView {
         let banner = BannerView(adSize: AdSizeBanner)
         banner.adUnitID = LogicAdManager.bannerAdUnitID
         banner.rootViewController = LogicAdManager.topViewController()
-        banner.load(Request())
         return banner
     }
 
     func updateUIView(_ uiView: BannerView, context: Context) {
         if uiView.rootViewController == nil {
             uiView.rootViewController = LogicAdManager.topViewController()
+        }
+        if adManager.isSDKInitialized && !context.coordinator.didLoad {
+            context.coordinator.didLoad = true
+            uiView.load(Request())
         }
     }
 }
